@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>SmartLatih SMA & UTBK (FIX ERROR)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#6366f1;--dark:#0f172a;--card:#ffffff}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Poppins',sans-serif;background:linear-gradient(135deg,#0f172a,#1e293b)}
+header{padding:30px;text-align:center;color:#fff}
+.container{max-width:1100px;margin:auto;padding:20px}
+.panel{background:var(--card);border-radius:16px;padding:25px;margin-bottom:20px;box-shadow:0 20px 40px rgba(0,0,0,.15)}
+label{font-weight:600}
+select,input,button{width:100%;padding:12px;margin-top:6px;margin-bottom:14px;border-radius:10px}
+button{border:none;background:linear-gradient(135deg,var(--primary),#4338ca);color:#fff;font-weight:600;cursor:pointer}
+.hidden{display:none}
+.question{background:#f1f5f9;border-radius:14px;padding:15px;margin-bottom:15px}
+.options label{display:block;background:#fff;padding:10px;border-radius:10px;margin-bottom:8px;cursor:pointer}
+.timer{background:#fee2e2;color:#991b1b;padding:10px;border-radius:10px;text-align:center;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+<h1>📘 SmartLatih SMA & UTBK</h1>
+<p>Versi FIX – Tetap Semangat! Kamu Pasti Bisa 💪📚</p>
+</header>
+<div class="container">
+
+<div class="panel" id="loginPanel">
+<label>Nama Peserta</label>
+<input id="username" placeholder="Masukkan nama">
+<button onclick="login()">Masuk</button>
+</div>
+
+<div class="panel hidden" id="setupPanel">
+<label>Mode Ujian</label>
+<select id="jenis" onchange="ubahMode()">
+<option value="sma">Latihan SMA</option>
+<option value="utbk">UTBK SNBT (TPS)</option>
+<option value="utbka">UTBK AKM</option>
+</select>
+
+<div id="mapelBox">
+<label>Mata Pelajaran</label>
+<select id="mapel">
+<option value="matematika">Matematika</option>
+<option value="fisika">Fisika</option>
+<option value="indonesia">Bahasa Indonesia</option>
+<option value="inggris">Bahasa Inggris</option>
+</select>
+</div>
+
+<label>Mode Kesulitan</label>
+<select id="level">
+<option value="1">Level 1 – Mudah</option>
+<option value="2">Level 2 – Sedang</option>
+<option value="3">Level 3 – Sulit</option>
+</select>
+
+<label>Jumlah Soal</label>
+<select id="jumlah">
+<option value="10">10</option>
+<option value="20">20</option>
+<option value="35">35</option>
+<option value="40">40</option>
+<option value="50">50 (UTBK)</option>
+</select>
+
+<button onclick="mulai()">Mulai</button>
+</div>
+
+<div class="panel hidden" id="quizPanel">
+<div class="timer">⏱️ Waktu: <span id="time">0</span> detik</div>
+<div id="quiz"></div>
+<button onclick="selesai()">Selesai</button>
+</div>
+
+<div class="panel hidden" id="hasilPanel">
+<h3>Hasil</h3>
+<div id="hasil"></div>
+<button onclick="location.reload()">Ulangi</button>
+</div>
+
+</div>
+<script>
+// BANK SOAL AMAN (TANPA ERROR)
+const soalBank={
+matematika:{1:[{q:'2 + 3 = ?',o:['4','5','6','7'],a:1}],2:[{q:'12 ÷ 4 = ?',o:['2','3','4','6'],a:1}],3:[{q:'Jika x + 7 = 15, maka x = ?',o:['6','7','8','9'],a:2}]},
+fisika:{1:[{q:'Satuan gaya?',o:['Joule','Newton','Watt','Ampere'],a:1}],2:[{q:'Alat ukur suhu?',o:['Barometer','Termometer','Amperemeter','Voltmeter'],a:1}],3:[{q:'Rumus gaya?',o:['F=m×a','F=m÷a','F=a÷m','F=m+a'],a:0}]},
+indonesia:{1:[{q:'Sinonim cepat?',o:['Lambat','Lekas','Berat','Kasar'],a:1}],2:[{q:'Antonim panas?',o:['Hangat','Dingin','Api','Terik'],a:1}],3:[{q:'Makna konotatif?',o:['Makna asli','Makna kias','Makna ilmiah','Makna baku'],a:1}]},
+inggris:{1:[{q:'She ___ happy.',o:['is','are','were','be'],a:0}],2:[{q:'They ___ football yesterday.',o:['play','played','plays','playing'],a:1}],3:[{q:'If I were you, I ___ study.',o:['will','would','can','shall'],a:1}]},
+utbk:{1:[{q:'Semua A adalah B. Semua B adalah C. Kesimpulan?',o:['Semua A adalah C','Sebagian A bukan C','Semua C adalah A','Tidak dapat disimpulkan'],a:0}],2:[{q:'Jika 3 pekerja selesai 6 hari, 6 pekerja perlu?',o:['2','3','6','12'],a:1}],3:[{q:'Premis benar menghasilkan?',o:['Kesimpulan salah','Kesimpulan benar','Tidak tentu','Bias'],a:1}]},
+utbka:{1:[{q:'Teks bertujuan menyampaikan informasi disebut?',o:['Narasi','Deskripsi','Eksposisi','Persuasi'],a:2}],2:[{q:'15 buku dibagi ke 5 siswa, tiap siswa dapat?',o:['2','3','4','5'],a:1}],3:[{q:'Grafik meningkat artinya?',o:['Turun','Stabil','Naik','Hilang'],a:2}]}
+};
+
+let soalAktif=[],timer,waktu;
+function login(){if(!username.value)return alert('Isi nama');loginPanel.classList.add('hidden');setupPanel.classList.remove('hidden')}
+function ubahMode(){if(jenis.value!=='sma'){mapelBox.classList.add('hidden');jumlah.value='50'}else{mapelBox.classList.remove('hidden')}}
+function mulai(){const mode=jenis.value,j=parseInt(jumlah.value),l=level.value;soalAktif=[];if(mode==='sma'){const m=mapel.value;while(soalAktif.length<j)soalAktif=soalAktif.concat(soalBank[m][l])}else if(mode==='utbk'){while(soalAktif.length<j)soalAktif=soalAktif.concat(soalBank.utbk[l])}else{while(soalAktif.length<j)soalAktif=soalAktif.concat(soalBank.utbka[l])}
+soalAktif=soalAktif.slice(0,j);quiz.innerHTML='';soalAktif.forEach((s,i)=>{let h=`<div class='question'><b>${i+1}. ${s.q}</b><div class='options'>`;s.o.forEach((o,x)=>h+=`<label><input type='radio' name='q${i}' value='${x}'> ${o}</label>`);quiz.innerHTML+=h+'</div></div>'});setupPanel.classList.add('hidden');quizPanel.classList.remove('hidden');startTimer(mode==='sma'?j*60:6000)}
+function startTimer(s){waktu=s;time.textContent=waktu;timer=setInterval(()=>{waktu--;time.textContent=waktu;if(waktu<=0)selesai()},1000)}
+function selesai(){clearInterval(timer);let b=0;soalAktif.forEach((s,i)=>{let p=document.querySelector(`input[name=q${i}]:checked`);if(p&&+p.value===s.a)b++});hasil.innerHTML=`Nama: ${username.value}<br>Benar: ${b}<br>Salah: ${soalAktif.length-b}<br>Poin: ${b*10}<br>Akurasi: ${(b/soalAktif.length*100).toFixed(1)}%`;quizPanel.classList.add('hidden');hasilPanel.classList.remove('hidden')}
+</script>
+</body>
+</html>
